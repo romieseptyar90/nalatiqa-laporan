@@ -7,17 +7,18 @@
 const STORAGE_KEY = 'bukutoko_marketplace_db_v1';
 
 // ==========================================
-// ARSITEKTUR MULTI-TOKO NALATIQA GROUP (5 TOKO & 15 MARKETPLACE)
+// ARSITEKTUR MULTI-TOKO NALATIQA GROUP (6 TOKO & 18 MARKETPLACE)
 // ==========================================
 const STORE_ACCOUNTS = [
   { id: 'nature', name: 'Nalatiqa Nature', shortName: 'Nature', icon: '🌿', color: '#059669', badgeClass: 'badge-store-nature' },
   { id: 'health', name: 'Nalatiqa Health', shortName: 'Health', icon: '💊', color: '#2563eb', badgeClass: 'badge-store-health' },
   { id: 'storeline', name: 'Nalatiqa Storeline', shortName: 'Storeline', icon: '🏬', color: '#d97706', badgeClass: 'badge-store-storeline' },
-  { id: 'nn', name: 'NN Nalatiqa', shortName: 'NN Nalatiqa', icon: '⭐', color: '#7c3aed', badgeClass: 'badge-store-nn' },
-  { id: 'bud', name: 'Nalatiqa Bud', shortName: 'Bud', icon: '🌱', color: '#0d9488', badgeClass: 'badge-store-bud' }
+  { id: 'nn', name: 'Nalatiqa Sure', shortName: 'Sure', icon: '⭐', color: '#7c3aed', badgeClass: 'badge-store-nn' },
+  { id: 'bud', name: 'Nalatiqa Bud', shortName: 'Bud', icon: '🌱', color: '#0d9488', badgeClass: 'badge-store-bud' },
+  { id: 'botanical', name: 'Nalatiqa Botanical', shortName: 'Botanical', icon: '🌺', color: '#db2777', badgeClass: 'badge-store-botanical' }
 ];
 
-let currentStoreFilter = 'all'; // 'all' | 'nature' | 'health' | 'storeline' | 'nn' | 'bud'
+let currentStoreFilter = 'all'; // 'all' | 'nature' | 'health' | 'storeline' | 'nn' | 'bud' | 'botanical'
 
 function getStoreMeta(storeId) {
   if (!storeId || storeId === 'all') {
@@ -52,7 +53,7 @@ function setStoreFilter(storeId) {
   const storeMeta = getStoreMeta(storeId);
   if (indicator) {
     if (storeId === 'all') {
-      indicator.innerHTML = '🏛️ Mode: Konsolidasi Perusahaan (5 Toko)';
+      indicator.innerHTML = '🏛️ Mode: Konsolidasi Perusahaan (6 Toko)';
       indicator.style.background = '#e0f2fe';
       indicator.style.color = '#0369a1';
       indicator.style.borderColor = '#bae6fd';
@@ -79,7 +80,7 @@ function setStoreFilter(storeId) {
 
   renderCurrentView();
   if (typeof showToast === 'function') {
-    showToast(storeId === 'all' ? 'Menampilkan Konsolidasi Perusahaan (5 Toko)' : `Filter aktif: ${storeMeta.name}`, 'info');
+    showToast(storeId === 'all' ? 'Menampilkan Konsolidasi Perusahaan (6 Toko)' : `Filter aktif: ${storeMeta.name}`, 'info');
   }
 }
 window.setStoreFilter = setStoreFilter;
@@ -632,7 +633,7 @@ function getFilteredRecords(records, dateField = 'date') {
       }
     }
 
-    // 2. Store Account Filter (nature | health | storeline | nn | bud)
+    // 2. Store Account Filter (nature | health | storeline | nn | bud | botanical)
     if (currentStoreFilter !== 'all') {
       const itemStore = item.storeId || (item.storeAccount ? item.storeAccount.toLowerCase() : 'health');
       if (item.storeId === 'all') {
@@ -704,11 +705,11 @@ function getFilteredRecords(records, dateField = 'date') {
   });
 }
 
-// Compute individual performance breakdown for the 5 stores (Nature, Health, Storeline, NN, Bud)
+// Compute individual performance breakdown for the 6 stores (Nature, Health, Storeline, Sure, Bud, Botanical)
 function computeStoreBreakdown() {
   const store = db.getStore();
   const savedStoreFilter = currentStoreFilter;
-  currentStoreFilter = 'all'; // Temporarily relax store filter to evaluate all 5 stores with current date & channel
+  currentStoreFilter = 'all'; // Temporarily relax store filter to evaluate all 6 stores with current date & channel
   const allTxs = getFilteredRecords(store.transactions || []);
   const allAds = getFilteredRecords(store.ads || []);
   const allMetaAds = getFilteredRecords(store.metaAds || [], 'date');
@@ -1125,7 +1126,7 @@ function renderDashboard() {
   const subtitleEl = document.getElementById('page-subtitle');
   if (currentStoreFilter === 'all') {
     if (titleEl) titleEl.textContent = 'Dashboard Keuangan Konsolidasi (PT NALATIQA GROUP)';
-    if (subtitleEl) subtitleEl.textContent = 'Ringkasan performa 5 Akun Toko & 15 Marketplace (Shopee, TikTok Shop & Lazada)';
+    if (subtitleEl) subtitleEl.textContent = 'Ringkasan performa 6 Akun Toko & 18 Marketplace (Shopee, TikTok Shop & Lazada)';
   } else {
     const currentStoreMeta = getStoreMeta(currentStoreFilter);
     if (titleEl) titleEl.textContent = `Dashboard Keuangan - ${currentStoreMeta.name}`;
@@ -1202,8 +1203,8 @@ function renderDashboard() {
             <div style="display:flex;align-items:center;gap:8px;">
               <span style="font-size:20px;">🏛️</span>
               <div>
-                <div style="font-weight:800;color:var(--text-dark);">TOTAL KONSOLIDASI (5 TOKO)</div>
-                <div style="font-size:11px;color:var(--text-muted);">15 Toko Marketplace Terkonsolidasi</div>
+                <div style="font-weight:800;color:var(--text-dark);">TOTAL KONSOLIDASI (6 TOKO)</div>
+                <div style="font-size:11px;color:var(--text-muted);">18 Toko Marketplace Terkonsolidasi</div>
               </div>
             </div>
           </td>
@@ -1341,7 +1342,7 @@ function renderDashboard() {
 
   if (currentStoreFilter === 'all') {
     if (elDashCashTitle) elDashCashTitle.textContent = '🏢 POSISI KAS & PERMODALAN KONSOLIDASI PERUSAHAAN (HOLDING)';
-    if (elDashCashSublabel) elDashCashSublabel.textContent = 'Total Kas Konsolidasi Perusahaan (Modal Kas Masuk + Saldo Cair 5 Toko)';
+    if (elDashCashSublabel) elDashCashSublabel.textContent = 'Total Kas Konsolidasi Perusahaan (Modal Kas Masuk + Saldo Cair 6 Toko)';
     if (elDashCash) elDashCash.textContent = formatRupiah(metrics.netCashBalance);
     if (elDashDetails) {
       elDashDetails.innerHTML = `
@@ -3345,9 +3346,14 @@ function detectStoreFromProductName(productName, fallbackStoreId = 'health') {
     return 'storeline';
   }
 
-  // 5. NN Nalatiqa
-  if (s.includes('nn nalatiqa') || s.includes('nn ')) {
+  // 5. Nalatiqa Sure (sebelumnya NN Nalatiqa)
+  if (s.includes('nalatiqa sure') || s.includes('nn nalatiqa') || s.includes('nn ')) {
     return 'nn';
+  }
+
+  // 6. Nalatiqa Botanical
+  if (s.includes('botanical')) {
+    return 'botanical';
   }
 
   return fallbackStoreId;
@@ -5871,7 +5877,7 @@ function renderPnL() {
   const storeNameEl = document.getElementById('pnl-store-name');
   if (storeNameEl) {
     if (currentStoreFilter === 'all') {
-      storeNameEl.textContent = 'PT NALATIQA GROUP (KONSOLIDASI 5 TOKO)';
+      storeNameEl.textContent = 'PT NALATIQA GROUP (KONSOLIDASI 6 TOKO)';
     } else {
       const storeMeta = getStoreMeta(currentStoreFilter);
       storeNameEl.textContent = `${storeMeta.name.toUpperCase()} (SHOPEE, TIKTOK & LAZADA)`;
@@ -5881,7 +5887,7 @@ function renderPnL() {
   const badgeScopeEl = document.getElementById('pnl-store-badge-scope');
   if (badgeScopeEl) {
     if (currentStoreFilter === 'all') {
-      badgeScopeEl.innerHTML = '<span class="badge badge-store-holding" style="font-size:12px;padding:4px 12px;">🏛️ Konsolidasi Keseluruhan Perusahaan (5 Toko & 15 Marketplace)</span>';
+      badgeScopeEl.innerHTML = '<span class="badge badge-store-holding" style="font-size:12px;padding:4px 12px;">🏛️ Konsolidasi Keseluruhan Perusahaan (6 Toko & 18 Marketplace)</span>';
     } else {
       const storeMeta = getStoreMeta(currentStoreFilter);
       badgeScopeEl.innerHTML = `<span class="badge ${storeMeta.badgeClass}" style="font-size:12px;padding:4px 12px;">${storeMeta.icon} Laporan Keuangan Mandiri: ${storeMeta.name}</span>`;
@@ -6014,7 +6020,7 @@ function downloadPnLExcel() {
   const metrics = computeMetrics();
   
   // Store Title
-  let storeTitle = 'PT NALATIQA GROUP (KONSOLIDASI 5 TOKO)';
+  let storeTitle = 'PT NALATIQA GROUP (KONSOLIDASI 6 TOKO)';
   let storeSubtitle = 'SHOPEE, TIKTOK SHOP & LAZADA SELLER';
   if (currentStoreFilter !== 'all') {
     const storeMeta = getStoreMeta(currentStoreFilter);
@@ -6111,7 +6117,7 @@ function downloadPnLExcel() {
 
 function downloadPnLCSV() {
   const metrics = computeMetrics();
-  let storeTitle = 'PT NALATIQA GROUP (KONSOLIDASI 5 TOKO)';
+  let storeTitle = 'PT NALATIQA GROUP (KONSOLIDASI 6 TOKO)';
   if (currentStoreFilter !== 'all') {
     const storeMeta = getStoreMeta(currentStoreFilter);
     storeTitle = `${storeMeta.name.toUpperCase()} (SHOPEE, TIKTOK & LAZADA)`;
@@ -6235,7 +6241,7 @@ function generateVectorPnLPDF(filename) {
   try {
     const metrics = computeMetrics();
 
-    let storeTitle = 'PT NALATIQA GROUP (KONSOLIDASI 5 TOKO)';
+    let storeTitle = 'PT NALATIQA GROUP (KONSOLIDASI 6 TOKO)';
     let storeSubtitle = 'SHOPEE, TIKTOK SHOP & LAZADA SELLER';
     if (currentStoreFilter !== 'all') {
       const storeMeta = getStoreMeta(currentStoreFilter);

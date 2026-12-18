@@ -296,16 +296,19 @@ body {
 }
 
 .topbar {
-  height: 70px;
+  min-height: 70px;
+  height: auto;
   background-color: #ffffff;
   border-bottom: 1px solid var(--border);
-  padding: 0 28px;
+  padding: 12px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: sticky;
   top: 0;
   z-index: 20;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .page-header-info h1 {
@@ -1379,7 +1382,7 @@ table.data-table tbody tr:hover td {
 }
 
 /* ==========================================
-   MULTI-STORE & HOLDING COMPANY SYSTEM (5 TOKO)
+   MULTI-STORE & HOLDING COMPANY SYSTEM (6 TOKO)
    ========================================== */
 .store-pill-group {
   display: flex;
@@ -1449,6 +1452,13 @@ table.data-table tbody tr:hover td {
   box-shadow: 0 2px 6px rgba(13, 148, 136, 0.3);
 }
 
+.filter-store-btn[data-store="botanical"].active {
+  background: #db2777;
+  border-color: #be185d;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(219, 39, 119, 0.3);
+}
+
 /* Store Badges */
 .badge-store-nature {
   background: #ecfdf5;
@@ -1482,6 +1492,13 @@ table.data-table tbody tr:hover td {
   background: #f0fdfa;
   color: #0f766e;
   border: 1px solid #99f6e4;
+  font-weight: 600;
+}
+
+.badge-store-botanical {
+  background: #fdf2f8;
+  color: #be185d;
+  border: 1px solid #fbcfe8;
   font-weight: 600;
 }
 
