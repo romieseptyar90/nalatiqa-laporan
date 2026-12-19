@@ -775,6 +775,8 @@ function computeStoreBreakdown() {
       deductions,
       net,
       hpp,
+      adsSpend,
+      metaSpend,
       totalAds,
       opex,
       netProfit,
@@ -819,6 +821,8 @@ function computeStoreBreakdown() {
       deductions: 0,
       net: 0,
       hpp: compHpp,
+      adsSpend: compAdsSpend,
+      metaSpend: compMetaSpend,
       totalAds: compTotalAds,
       opex: compOpex,
       netProfit: -(compHpp + compTotalAds + compOpex),
@@ -1155,7 +1159,8 @@ function renderDashboard() {
       let totalNet = 0;
       let totalDeductions = 0;
       let totalHpp = 0;
-      let totalAds = 0;
+      let totalMarketplaceAds = 0;
+      let totalMetaAds = 0;
       let totalOpex = 0;
       let totalNetProfit = 0;
 
@@ -1164,7 +1169,8 @@ function renderDashboard() {
         totalNet += item.net;
         totalDeductions += item.deductions;
         totalHpp += item.hpp;
-        totalAds += item.totalAds;
+        totalMarketplaceAds += (item.adsSpend || 0);
+        totalMetaAds += (item.metaSpend || 0);
         totalOpex += item.opex;
         totalNetProfit += item.netProfit;
 
@@ -1183,7 +1189,8 @@ function renderDashboard() {
             <td style="text-align:right;color:#047857;font-weight:700;">${formatRupiah(item.net)}</td>
             <td style="text-align:right;color:#b91c1c;">${item.deductions > 0 ? `(${formatRupiah(item.deductions)})` : 'Rp 0'}</td>
             <td style="text-align:right;color:#b45309;">${item.hpp > 0 ? `(${formatRupiah(item.hpp)})` : 'Rp 0'}</td>
-            <td style="text-align:right;color:#4338ca;">${item.totalAds > 0 ? `(${formatRupiah(item.totalAds)})` : 'Rp 0'}</td>
+            <td style="text-align:right;color:#4338ca;font-weight:600;">${(item.adsSpend || 0) > 0 ? `(${formatRupiah(item.adsSpend)})` : 'Rp 0'}</td>
+            <td style="text-align:right;color:#0284c7;font-weight:600;">${(item.metaSpend || 0) > 0 ? `(${formatRupiah(item.metaSpend)})` : 'Rp 0'}</td>
             <td style="text-align:right;color:#6b7280;">${item.opex > 0 ? `(${formatRupiah(item.opex)})` : 'Rp 0'}</td>
             <td style="text-align:right;font-weight:800;color:${item.netProfit >= 0 ? '#059669' : '#dc2626'};">${formatRupiah(item.netProfit)}</td>
             <td style="text-align:center;">
@@ -1216,7 +1223,8 @@ function renderDashboard() {
           <td style="text-align:right;color:#047857;font-weight:800;">${formatRupiah(totalNet)}</td>
           <td style="text-align:right;color:#b91c1c;font-weight:800;">${totalDeductions > 0 ? `(${formatRupiah(totalDeductions)})` : 'Rp 0'}</td>
           <td style="text-align:right;color:#b45309;font-weight:800;">${totalHpp > 0 ? `(${formatRupiah(totalHpp)})` : 'Rp 0'}</td>
-          <td style="text-align:right;color:#4338ca;font-weight:800;">${totalAds > 0 ? `(${formatRupiah(totalAds)})` : 'Rp 0'}</td>
+          <td style="text-align:right;color:#4338ca;font-weight:800;">${totalMarketplaceAds > 0 ? `(${formatRupiah(totalMarketplaceAds)})` : 'Rp 0'}</td>
+          <td style="text-align:right;color:#0284c7;font-weight:800;">${totalMetaAds > 0 ? `(${formatRupiah(totalMetaAds)})` : 'Rp 0'}</td>
           <td style="text-align:right;color:#6b7280;font-weight:800;">${totalOpex > 0 ? `(${formatRupiah(totalOpex)})` : 'Rp 0'}</td>
           <td style="text-align:right;font-weight:800;font-size:14px;color:${totalNetProfit >= 0 ? '#059669' : '#dc2626'};">${formatRupiah(totalNetProfit)}</td>
           <td style="text-align:center;">
@@ -1299,14 +1307,18 @@ function renderDashboard() {
   document.getElementById('kpi-ads').textContent = formatRupiah(metrics.allAdsTotal);
   const kpiAdsSub = document.getElementById('kpi-ads-subtext');
   if (kpiAdsSub) {
+    const mpVal = Number(metrics.totalAdsSpend || 0);
+    const metaVal = Number(metrics.totalMetaAds || 0);
+    const breakdownLine = channelFilter === 'all'
+      ? `<div style="font-size:11px;line-height:1.45;">Marketplace: <strong style="color:#4338ca;">${formatRupiah(mpVal)}</strong> &bull; Meta: <strong style="color:#0284c7;">${formatRupiah(metaVal)}</strong></div>`
+      : `<div style="font-size:11px;line-height:1.45;">${channelFilter === 'shopee' ? 'Khusus Iklan Shopee' : (channelFilter === 'tiktok' ? 'Khusus Iklan TikTok Shop' : 'Khusus Iklan Lazada')}: <strong style="color:#4338ca;">${formatRupiah(mpVal)}</strong></div>`;
+
     if (metrics.allAdsTotal > 0 && metrics.grossSales > 0) {
       const dashRoas = (metrics.grossSales / metrics.allAdsTotal).toFixed(2);
       const dashAcos = ((metrics.allAdsTotal / metrics.grossSales) * 100).toFixed(1);
-      kpiAdsSub.innerHTML = `<strong style="color:var(--success);">${dashRoas}x ROAS</strong> &bull; ACOS ${dashAcos}%`;
+      kpiAdsSub.innerHTML = `${breakdownLine}<div style="margin-top:2px;"><strong style="color:var(--success);">${dashRoas}x ROAS</strong> &bull; ACOS ${dashAcos}%</div>`;
     } else {
-      kpiAdsSub.textContent = channelFilter === 'all'
-        ? 'Shopee, TikTok & Meta Ads'
-        : (channelFilter === 'shopee' ? 'Khusus Iklan Shopee' : (channelFilter === 'tiktok' ? 'Khusus Iklan TikTok Shop' : 'Khusus Iklan Lazada'));
+      kpiAdsSub.innerHTML = breakdownLine;
     }
   }
   document.getElementById('kpi-opex').textContent = formatRupiah(metrics.totalOpex);
@@ -1840,7 +1852,8 @@ function renderDonutChart(metrics) {
     { label: 'Laba Bersih', value: Math.max(0, metrics.netProfit), color: '#10b981' },
     { label: 'HPP (Modal Belanja)', value: metrics.hppTotal, color: '#64748b' },
     { label: 'Potongan Marketplace', value: metrics.totalDeductions, color: '#f59e0b' },
-    { label: 'Biaya Iklan (Marketplace & Meta)', value: (metrics.allAdsTotal || metrics.totalAdsSpend), color: '#ec4899' },
+    { label: 'Iklan Marketplace', value: metrics.totalAdsSpend || 0, color: '#ec4899' },
+    { label: 'Iklan Meta (FB/IG)', value: metrics.totalMetaAds || 0, color: '#0284c7' },
     { label: 'Biaya Operasional', value: metrics.totalOpex, color: '#ef4444' }
   ].filter(s => s.value > 0);
 
