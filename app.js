@@ -712,7 +712,9 @@ function computeStoreBreakdown() {
   currentStoreFilter = 'all'; // Temporarily relax store filter to evaluate all 6 stores with current date & channel
   const allTxs = getFilteredRecords(store.transactions || []);
   const allAds = getFilteredRecords(store.ads || []);
-  const allMetaAds = getFilteredRecords(store.metaAds || [], 'date');
+  const allMetaAds = channelFilter === 'all'
+    ? getFilteredRecords(store.metaAds || [], 'date')
+    : getFilteredRecords(store.metaAds || [], 'date').filter(m => (m.channel || '').toLowerCase() === channelFilter.toLowerCase());
   const allExpenses = getFilteredRecords(store.expenses || [], 'date');
   const allStock = getFilteredRecords(store.stockPurchases || [], 'date');
   currentStoreFilter = savedStoreFilter;
@@ -832,7 +834,9 @@ function computeMetrics() {
   const store = db.getStore();
   const txs = getFilteredRecords(store.transactions);
   const ads = getFilteredRecords(store.ads);
-  const metaAds = getFilteredRecords(store.metaAds || [], 'date');
+  const metaAds = channelFilter === 'all'
+    ? getFilteredRecords(store.metaAds || [], 'date')
+    : getFilteredRecords(store.metaAds || [], 'date').filter(m => (m.channel || '').toLowerCase() === channelFilter.toLowerCase());
   const expenses = getFilteredRecords(store.expenses);
   const stockPurchases = getFilteredRecords(store.stockPurchases || [], 'date');
 
@@ -1300,7 +1304,9 @@ function renderDashboard() {
       const dashAcos = ((metrics.allAdsTotal / metrics.grossSales) * 100).toFixed(1);
       kpiAdsSub.innerHTML = `<strong style="color:var(--success);">${dashRoas}x ROAS</strong> &bull; ACOS ${dashAcos}%`;
     } else {
-      kpiAdsSub.textContent = 'Shopee, TikTok & Meta Ads';
+      kpiAdsSub.textContent = channelFilter === 'all'
+        ? 'Shopee, TikTok & Meta Ads'
+        : (channelFilter === 'shopee' ? 'Khusus Iklan Shopee' : (channelFilter === 'tiktok' ? 'Khusus Iklan TikTok Shop' : 'Khusus Iklan Lazada'));
     }
   }
   document.getElementById('kpi-opex').textContent = formatRupiah(metrics.totalOpex);
