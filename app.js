@@ -5379,7 +5379,11 @@ function renderStockPurchasesTable() {
     );
   }
 
-  list.sort((a, b) => new Date(b.date) - new Date(a.date));
+  list.sort((a, b) => {
+    const dateB = new Date(b.endDate || b.startDate || b.date || 0);
+    const dateA = new Date(a.endDate || a.startDate || a.date || 0);
+    return dateB - dateA;
+  });
 
   let totalStockCost = 0;
   let totalStockQty = 0;
@@ -5555,7 +5559,11 @@ function renderMetaAdsTable() {
     );
   }
 
-  list.sort((a, b) => new Date(b.date) - new Date(a.date));
+  list.sort((a, b) => {
+    const dateB = new Date(b.endDate || b.startDate || b.date || 0);
+    const dateA = new Date(a.endDate || a.startDate || a.date || 0);
+    return dateB - dateA;
+  });
 
   let totalMetaAmount = 0;
   let totalMetaFee = 0;
@@ -5624,9 +5632,22 @@ function renderMetaAdsTable() {
       const ppn = m.ppnAmount !== undefined ? Number(m.ppnAmount) : Math.round(fee * 0.11);
       const total = m.totalAmount !== undefined ? Number(m.totalAmount) : (amt + fee + ppn);
 
+      const sDate = m.startDate || m.date;
+      const eDate = m.endDate || m.startDate || m.date;
+      let dateDisplay = '';
+      if (!sDate || sDate === eDate) {
+        dateDisplay = `<div><strong>${formatDateIndo(sDate || m.date)}</strong></div><span class="badge badge-secondary" style="font-size:10px; margin-top:2px;">Harian</span>`;
+      } else {
+        const diffDays = Math.max(1, Math.round((new Date(eDate) - new Date(sDate)) / (1000 * 60 * 60 * 24)) + 1);
+        dateDisplay = `
+          <div style="font-weight:700; font-size:12.5px; color:#1e293b;">${formatDateIndo(sDate)} &ndash; ${formatDateIndo(eDate)}</div>
+          <span class="badge badge-info" style="font-size:10px; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; margin-top:2px;">Periode ${diffDays} Hari</span>
+        `;
+      }
+
       return `
         <tr>
-          <td><strong>${formatDateIndo(m.date)}</strong></td>
+          <td>${dateDisplay}</td>
           <td>${getStoreBadgeHtml(m.storeId || 'company')}</td>
           <td>
             <div style="font-weight:700; color:var(--text-main);">${m.campaignName}</div>
@@ -5746,7 +5767,11 @@ function renderExpensesTable() {
     );
   }
 
-  list.sort((a, b) => new Date(b.date) - new Date(a.date));
+  list.sort((a, b) => {
+    const dateB = new Date(b.endDate || b.startDate || b.date || 0);
+    const dateA = new Date(a.endDate || a.startDate || a.date || 0);
+    return dateB - dateA;
+  });
 
   if (list.length === 0) {
     tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada catatan pengeluaran. Klik tombol <strong>+ Catat Pengeluaran (Beban & HPP)</strong> untuk menambah pengeluaran baru.</td></tr>`;
@@ -7436,6 +7461,40 @@ function onMetaPpnManualChange() {
   calculateMetaModalFees('ppn_manual');
 }
 
+function setMetaModalDatePreset(preset) {
+  const now = new Date();
+  const todayStr = getLocalDateString(now);
+  let sDate = todayStr;
+  let eDate = todayStr;
+
+  if (preset === 'today') {
+    sDate = todayStr;
+    eDate = todayStr;
+  } else if (preset === '7days') {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    sDate = getLocalDateString(d);
+    eDate = todayStr;
+  } else if (preset === 'month') {
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    sDate = `${y}-${m}-01`;
+    eDate = todayStr;
+  } else if (preset === 'lastmonth') {
+    const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const y = prevMonthDate.getFullYear();
+    const m = String(prevMonthDate.getMonth() + 1).padStart(2, '0');
+    const lastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    sDate = `${y}-${m}-01`;
+    eDate = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+  }
+
+  const sDateEl = document.getElementById('meta-modal-start-date');
+  if (sDateEl) sDateEl.value = sDate;
+  const eDateEl = document.getElementById('meta-modal-end-date');
+  if (eDateEl) eDateEl.value = eDate;
+}
+window.setMetaModalDatePreset = setMetaModalDatePreset;
+
 function openAddMetaAdsModal() {
   document.getElementById('meta-modal-title').textContent = 'Catat Pengeluaran Iklan (Meta)';
   document.getElementById('meta-modal-id').value = '';
@@ -7443,7 +7502,11 @@ function openAddMetaAdsModal() {
   if (storeSelect) {
     storeSelect.value = (currentStoreFilter && currentStoreFilter !== 'all') ? currentStoreFilter : 'company';
   }
-  document.getElementById('meta-modal-date').value = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateString(new Date());
+  const sDateEl = document.getElementById('meta-modal-start-date');
+  if (sDateEl) sDateEl.value = todayStr;
+  const eDateEl = document.getElementById('meta-modal-end-date');
+  if (eDateEl) eDateEl.value = todayStr;
   document.getElementById('meta-modal-payment').value = 'Kartu Kredit / Debit Online';
   document.getElementById('meta-modal-campaign').value = '';
   document.getElementById('meta-modal-account').value = '';
@@ -7477,7 +7540,9 @@ function saveMetaAdsFromModal() {
   const storeId = document.getElementById('meta-modal-store')?.value || (currentStoreFilter !== 'all' ? currentStoreFilter : 'company');
   const storeMeta = getStoreMeta(storeId);
   const storeAccount = storeMeta ? storeMeta.name : (storeId === 'company' ? 'Konsolidasi Perusahaan' : 'Nalatiqa Health');
-  const date = document.getElementById('meta-modal-date').value;
+  const startDate = document.getElementById('meta-modal-start-date')?.value || '';
+  const endDate = document.getElementById('meta-modal-end-date')?.value || startDate;
+  const date = startDate;
   const paymentMethod = document.getElementById('meta-modal-payment').value;
   const campaignName = document.getElementById('meta-modal-campaign').value.trim();
   const accountName = document.getElementById('meta-modal-account').value.trim();
@@ -7492,8 +7557,12 @@ function saveMetaAdsFromModal() {
 
   const notes = document.getElementById('meta-modal-notes').value.trim();
 
-  if (!date) {
-    alert('Harap pilih tanggal pengeluaran iklan Meta!');
+  if (!startDate) {
+    alert('Harap tentukan tanggal mulai periode iklan Meta!');
+    return;
+  }
+  if (endDate < startDate) {
+    alert('Tanggal selesai tidak boleh lebih awal dari tanggal mulai!');
     return;
   }
   if (!campaignName) {
@@ -7512,6 +7581,8 @@ function saveMetaAdsFromModal() {
         ...store.metaAds[idx],
         storeId,
         storeAccount,
+        startDate,
+        endDate,
         date,
         paymentMethod,
         campaignName,
@@ -7530,6 +7601,8 @@ function saveMetaAdsFromModal() {
       id: `META-${Date.now()}`,
       storeId,
       storeAccount,
+      startDate,
+      endDate,
       date,
       paymentMethod,
       campaignName,
@@ -7561,7 +7634,13 @@ function editMetaAds(id) {
   if (storeSelect) {
     storeSelect.value = item.storeId || 'company';
   }
-  document.getElementById('meta-modal-date').value = item.date || new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateString(new Date());
+  const sDate = item.startDate || item.date || todayStr;
+  const eDate = item.endDate || item.startDate || item.date || todayStr;
+  const sDateEl = document.getElementById('meta-modal-start-date');
+  if (sDateEl) sDateEl.value = sDate;
+  const eDateEl = document.getElementById('meta-modal-end-date');
+  if (eDateEl) eDateEl.value = eDate;
   document.getElementById('meta-modal-payment').value = item.paymentMethod || 'Kartu Kredit / Debit Online';
   document.getElementById('meta-modal-campaign').value = item.campaignName || '';
   document.getElementById('meta-modal-account').value = item.accountName || '';

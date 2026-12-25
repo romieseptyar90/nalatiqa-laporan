@@ -1519,7 +1519,7 @@
               <table class="data-table">
                 <thead>
                   <tr style="background: #f0f7ff;">
-                    <th>Tanggal Iklan</th>
+                    <th>Periode Iklan</th>
                     <th>Akun Toko</th>
                     <th>Nama Campaign / Materi Iklan</th>
                     <th>Akun Iklan (BM)</th>
@@ -2228,10 +2228,6 @@
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Tanggal Pengeluaran Iklan <span style="color:var(--danger)">*</span></label>
-            <input type="date" id="meta-modal-date" class="form-control" required>
-          </div>
-          <div class="form-group">
             <label class="form-label">Metode Pembayaran</label>
             <select id="meta-modal-payment" class="form-control">
               <option value="Kartu Kredit / Debit Online">Kartu Kredit / Debit Online</option>
@@ -2240,6 +2236,34 @@
               <option value="DANA / E-Wallet">DANA / E-Wallet</option>
               <option value="Kas Tunai Toko">Kas Tunai Toko</option>
             </select>
+          </div>
+        </div>
+
+        <!-- Periode Tanggal Iklan Meta (Per Periode / Custom Date) -->
+        <div class="form-group" style="background: #f0f7ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <label class="form-label" style="margin-bottom: 0; font-weight: 700; color: #1e3a8a;">
+              📅 Periode Tanggal Iklan Meta <span style="color:var(--danger)">*</span>
+            </label>
+            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="setMetaModalDatePreset('today')" style="padding: 2px 8px; font-size: 11px; background: white; border: 1px solid #93c5fd; border-radius: 4px; cursor: pointer;">Hari Ini</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="setMetaModalDatePreset('7days')" style="padding: 2px 8px; font-size: 11px; background: white; border: 1px solid #93c5fd; border-radius: 4px; cursor: pointer;">7 Hari</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="setMetaModalDatePreset('month')" style="padding: 2px 8px; font-size: 11px; background: white; border: 1px solid #93c5fd; border-radius: 4px; cursor: pointer;">Bulan Ini</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="setMetaModalDatePreset('lastmonth')" style="padding: 2px 8px; font-size: 11px; background: white; border: 1px solid #93c5fd; border-radius: 4px; cursor: pointer;">Bulan Lalu</button>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom: 0;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 11px; color: #475569;">Tanggal Mulai (Dari)</label>
+              <input type="date" id="meta-modal-start-date" class="form-control" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 11px; color: #475569;">Tanggal Selesai (Sampai)</label>
+              <input type="date" id="meta-modal-end-date" class="form-control" required>
+            </div>
+          </div>
+          <div style="font-size: 11px; color: #475569; margin-top: 6px;">
+            💡 <em>Tentukan rentang tanggal mulai sampai selesai untuk input total biaya iklan Meta per periode (atau pilih tanggal yang sama jika harian).</em>
           </div>
         </div>
 
@@ -2473,6 +2497,6 @@
   <!-- html2pdf Library for Direct PDF Export from HTML -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <!-- Core App Logic -->
-  <script src="app.js?v=20261219_02"></script>
+  <script src="app.js?v=20261226_01"></script>
 </body>
 </html>
