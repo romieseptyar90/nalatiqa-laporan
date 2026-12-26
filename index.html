@@ -1293,7 +1293,7 @@
                     <th style="width: 44px; text-align: center;">
                       <input type="checkbox" id="select-all-expenses" onchange="toggleSelectAllExpenses(this)" title="Pilih Semua Beban" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--primary);">
                     </th>
-                    <th>Tanggal</th>
+                    <th>Periode</th>
                     <th>Akun Toko</th>
                     <th>Kategori</th>
                     <th>Keterangan Pengeluaran</th>
@@ -2161,10 +2161,6 @@
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Tanggal</label>
-            <input type="date" id="exp-modal-date" class="form-control">
-          </div>
-          <div class="form-group">
             <label class="form-label">Kategori Pengeluaran</label>
             <select id="exp-modal-category" class="form-control">
               <option value="hpp_belanja" selected>📦 HPP Belanja Modal Barang (Kulakan / Stok Terjual)</option>
@@ -2174,6 +2170,34 @@
               <option value="bayar_hutang">💳 Pembayaran Cicilan / Angsuran Pokok Hutang</option>
               <option value="other">📑 Beban Operasional Lain-lain (Logistik, Bensin Drop-Off, dll)</option>
             </select>
+          </div>
+        </div>
+
+        <!-- Periode Tanggal Pengeluaran (Per Periode / Custom Date) -->
+        <div class="form-group" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <label class="form-label" style="margin-bottom: 0; font-weight: 700; color: #1e293b;">
+              📅 Periode Tanggal Pengeluaran <span style="color:var(--danger)">*</span>
+            </label>
+            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="setExpenseModalDatePreset('today')" style="padding: 2px 8px; font-size: 11px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer;">Hari Ini</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="setExpenseModalDatePreset('7days')" style="padding: 2px 8px; font-size: 11px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer;">7 Hari</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="setExpenseModalDatePreset('month')" style="padding: 2px 8px; font-size: 11px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer;">Bulan Ini</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="setExpenseModalDatePreset('lastmonth')" style="padding: 2px 8px; font-size: 11px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer;">Bulan Lalu</button>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom: 0;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 11px; color: #64748b;">Tanggal Mulai (Dari)</label>
+              <input type="date" id="exp-modal-start-date" class="form-control">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 11px; color: #64748b;">Tanggal Selesai (Sampai)</label>
+              <input type="date" id="exp-modal-end-date" class="form-control">
+            </div>
+          </div>
+          <div style="font-size: 11px; color: #64748b; margin-top: 6px;">
+            💡 <em>Tentukan rentang tanggal mulai sampai selesai untuk input total pengeluaran dalam satu periode (atau pilih tanggal yang sama jika harian).</em>
           </div>
         </div>
         <div class="form-group">
@@ -2497,6 +2521,6 @@
   <!-- html2pdf Library for Direct PDF Export from HTML -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <!-- Core App Logic -->
-  <script src="app.js?v=20261226_01"></script>
+  <script src="app.js?v=20261226_02"></script>
 </body>
 </html>

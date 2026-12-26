@@ -5821,12 +5821,25 @@ function renderExpensesTable() {
     const isHpp = e.category === 'hpp_belanja';
     const amountColor = isHpp ? '#b45309' : 'var(--danger)';
 
+    const sDate = e.startDate || e.date;
+    const eDate = e.endDate || e.startDate || e.date;
+    let dateDisplay = '';
+    if (!sDate || sDate === eDate) {
+      dateDisplay = `<div><strong>${formatDateIndo(sDate || e.date)}</strong></div><span class="badge badge-secondary" style="font-size:10px; margin-top:2px;">Harian</span>`;
+    } else {
+      const diffDays = Math.max(1, Math.round((new Date(eDate) - new Date(sDate)) / (1000 * 60 * 60 * 24)) + 1);
+      dateDisplay = `
+        <div style="font-weight:700; font-size:12.5px; color:#1e293b;">${formatDateIndo(sDate)} &ndash; ${formatDateIndo(eDate)}</div>
+        <span class="badge badge-info" style="font-size:10px; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; margin-top:2px;">Periode ${diffDays} Hari</span>
+      `;
+    }
+
     return `
       <tr>
         <td style="text-align: center;">
           <input type="checkbox" class="expense-checkbox" value="${e.id}" onchange="handleExpenseCheckboxChange()" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--primary);">
         </td>
-        <td>${formatDateIndo(e.date)}</td>
+        <td>${dateDisplay}</td>
         <td>${getStoreBadgeHtml(e.storeId || 'company')}</td>
         <td>${catBadge}</td>
         <td><strong>${e.title}</strong></td>
@@ -7064,6 +7077,40 @@ function deleteAds(id) {
   }
 }
 
+function setExpenseModalDatePreset(preset) {
+  const now = new Date();
+  const todayStr = getLocalDateString(now);
+  let sDate = todayStr;
+  let eDate = todayStr;
+
+  if (preset === 'today') {
+    sDate = todayStr;
+    eDate = todayStr;
+  } else if (preset === '7days') {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    sDate = getLocalDateString(d);
+    eDate = todayStr;
+  } else if (preset === 'month') {
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    sDate = `${y}-${m}-01`;
+    eDate = todayStr;
+  } else if (preset === 'lastmonth') {
+    const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const y = prevMonthDate.getFullYear();
+    const m = String(prevMonthDate.getMonth() + 1).padStart(2, '0');
+    const lastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    sDate = `${y}-${m}-01`;
+    eDate = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+  }
+
+  const sDateEl = document.getElementById('exp-modal-start-date');
+  if (sDateEl) sDateEl.value = sDate;
+  const eDateEl = document.getElementById('exp-modal-end-date');
+  if (eDateEl) eDateEl.value = eDate;
+}
+window.setExpenseModalDatePreset = setExpenseModalDatePreset;
+
 // Expense Modal Actions
 function openAddExpenseModal() {
   const titleEl = document.getElementById('exp-modal-header-title');
@@ -7074,7 +7121,11 @@ function openAddExpenseModal() {
   if (storeSelect) {
     storeSelect.value = (currentStoreFilter && currentStoreFilter !== 'all') ? currentStoreFilter : 'company';
   }
-  document.getElementById('exp-modal-date').value = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateString(new Date());
+  const sDateEl = document.getElementById('exp-modal-start-date');
+  if (sDateEl) sDateEl.value = todayStr;
+  const eDateEl = document.getElementById('exp-modal-end-date');
+  if (eDateEl) eDateEl.value = todayStr;
   document.getElementById('exp-modal-category').value = 'hpp_belanja';
   document.getElementById('exp-modal-title').value = '';
   document.getElementById('exp-modal-amount').value = '';
@@ -7098,7 +7149,13 @@ function editExpense(id) {
     storeSelect.value = item.storeId || 'company';
   }
 
-  document.getElementById('exp-modal-date').value = item.date || new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateString(new Date());
+  const sDate = item.startDate || item.date || todayStr;
+  const eDate = item.endDate || item.startDate || item.date || todayStr;
+  const sDateEl = document.getElementById('exp-modal-start-date');
+  if (sDateEl) sDateEl.value = sDate;
+  const eDateEl = document.getElementById('exp-modal-end-date');
+  if (eDateEl) eDateEl.value = eDate;
   let modalCat = item.category || 'hpp_belanja';
   if (modalCat === 'shipping') modalCat = 'other';
   if (modalCat === 'tools') modalCat = 'packing';
@@ -7119,13 +7176,23 @@ function saveExpenseFromModal() {
   const storeId = document.getElementById('exp-modal-store')?.value || (currentStoreFilter !== 'all' ? currentStoreFilter : 'company');
   const storeMeta = getStoreMeta(storeId);
   const storeAccount = storeMeta ? storeMeta.name : (storeId === 'company' ? 'Konsolidasi Perusahaan' : 'Nalatiqa Health');
-  const date = document.getElementById('exp-modal-date').value;
+  const startDate = document.getElementById('exp-modal-start-date')?.value || '';
+  const endDate = document.getElementById('exp-modal-end-date')?.value || startDate;
+  const date = startDate;
   const category = document.getElementById('exp-modal-category').value;
   const title = document.getElementById('exp-modal-title').value.trim();
   const amount = parseFloat(document.getElementById('exp-modal-amount').value) || 0;
   const paymentMethod = document.getElementById('exp-modal-payment').value;
   const notes = document.getElementById('exp-modal-notes').value.trim();
 
+  if (!startDate) {
+    alert('Harap tentukan tanggal mulai periode pengeluaran!');
+    return;
+  }
+  if (endDate < startDate) {
+    alert('Tanggal selesai tidak boleh lebih awal dari tanggal mulai!');
+    return;
+  }
   if (!title || amount <= 0) {
     alert('Harap isi nama pengeluaran dan jumlah nominal!');
     return;
@@ -7138,6 +7205,8 @@ function saveExpenseFromModal() {
         ...store.expenses[idx],
         storeId,
         storeAccount,
+        startDate,
+        endDate,
         date,
         category,
         title,
@@ -7151,6 +7220,8 @@ function saveExpenseFromModal() {
       id: `EXP-${Date.now()}`,
       storeId,
       storeAccount,
+      startDate,
+      endDate,
       date,
       category,
       title,
